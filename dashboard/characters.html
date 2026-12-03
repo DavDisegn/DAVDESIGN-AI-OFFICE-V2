@@ -1,0 +1,655 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bank Karakter - DAVDESIGN AI OFFICE V2</title>
+<style>
+:root{--bg:#10131c;--panel:#191e2b;--line:#30394b;--text:#f3f5fa;--muted:#9ba7ba;--red:#e34b50;--green:#48bd91}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+header{padding:16px;background:#151a26;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+header a{color:#cbd7f3;text-decoration:none;font-size:13px}
+.brand{font-weight:bold;letter-spacing:1px}.brand span{color:var(--red)}
+small,.muted,.hint{color:var(--muted)}
+main{max-width:1200px;margin:auto;padding:20px 14px}
+h1{font-size:27px;margin:8px 0}
+h2{font-size:18px;margin:0 0 15px}
+p{color:var(--muted);line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat,.panel,.character{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}
+.stat strong{display:block;font-size:25px}
+.stat span{font-size:12px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.field{margin-bottom:12px}
+label{display:block;font-size:12px;margin-bottom:6px;color:#cbd2df}
+input,textarea,select{width:100%;padding:11px;background:#111722;color:white;border:1px solid var(--line);border-radius:8px}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:#283247;color:white;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer}
+.primary{background:var(--red);border-color:var(--red)}
+.actions,.char-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rule{padding:11px;background:#292719;border:1px solid #62552c;border-radius:8px;color:#e8d69a;font-size:12px;line-height:1.5;margin:12px 0}
+.toolbar{display:flex;gap:8px;margin-bottom:12px}
+.toolbar input{flex:1;min-width:0}
+.toolbar select{width:135px}
+.list{display:grid;gap:10px}
+.character{padding:13px}
+.char-head{display:flex;justify-content:space-between;gap:8px}
+.char-head h3{margin:0 0 6px}
+.char-meta,.details,.audio-state{font-size:12px;color:var(--muted);line-height:1.6}
+.details{margin-top:10px;color:#cbd2df}
+.pill{font-size:10px;padding:5px 8px;border-radius:20px;background:#293247;white-space:nowrap;height:max-content}
+.lock{background:#263e38;color:#a8efd4}
+.open{background:#4b3c20;color:#f4d98c}
+.char-media,.preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.char-media img,.preview img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.char-actions button{font-size:11px;padding:8px}
+.empty{border:1px dashed var(--line);padding:22px;text-align:center;color:var(--muted);border-radius:9px}
+audio{width:100%;margin-top:10px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media(max-width:480px){.two{grid-template-columns:1fr}.toolbar{flex-direction:column}.toolbar select{width:100%}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span>DAV</span>DESIGN · BANK KARAKTER<br><small>GEMINI CANVAS · V2</small></div>
+  <a href="../index.html">← Dashboard</a>
+</header>
+
+<main>
+  <p style="color:#e34b50;font-size:11px;font-weight:bold;letter-spacing:1px">CHARACTER IDENTITY MANAGEMENT</p>
+  <h1>Bank Karakter + Gemini Canvas</h1>
+  <p>Satu karakter memiliki satu Voice ID tetap. Suasana bicara boleh berubah sesuai dialog tanpa mengganti identitas suara.</p>
+
+  <section class="stats">
+    <div class="stat"><strong id="totalCount">0</strong><span>Total karakter</span></div>
+    <div class="stat"><strong id="voiceCount">0</strong><span>Memiliki Voice ID</span></div>
+    <div class="stat"><strong id="noVoiceCount">0</strong><span>Belum memiliki suara</span></div>
+  </section>
+
+  <div class="layout">
+    <section class="panel">
+      <h2 id="formTitle">Tambah karakter</h2>
+      <form id="characterForm">
+        <div class="field"><label>Nama karakter *</label><input id="name" required></div>
+        <div class="two">
+          <div class="field"><label>Peran</label><input id="role"></div>
+          <div class="field"><label>Jenis kelamin</label>
+            <select id="gender"><option value="">Belum ditentukan</option><option>Laki-laki</option><option>Perempuan</option><option>Lainnya</option></select>
+          </div>
+        </div>
+        <div class="field"><label>Gaya visual / model</label><input id="model"></div>
+        <div class="field"><label>Ciri wajah, rambut, dan bentuk tubuh *</label><textarea id="appearance" required></textarea></div>
+        <div class="field"><label>Pakaian dan warna khas *</label><textarea id="clothes" required></textarea></div>
+        <div class="field"><label>Aksesori</label><input id="accessories"></div>
+        <div class="field"><label>Ciri visual khusus</label><textarea id="visual_signature"></textarea></div>
+        <div class="field"><label>Kepribadian dan gaya bicara</label><textarea id="personality"></textarea></div>
+        <div class="two">
+          <div class="field"><label>Gambar wajah</label><input id="faceFile" type="file" accept="image/*"><div id="facePreview" class="preview">Belum dipilih</div></div>
+          <div class="field"><label>Gambar tubuh</label><input id="bodyFile" type="file" accept="image/*"><div id="bodyPreview" class="preview">Belum dipilih</div></div>
+        </div>
+        <div class="field"><label>URL referensi gambar tambahan</label><input id="reference_image" type="url"></div>
+        <div class="two">
+          <div class="field"><label>Bahasa suara</label>
+            <select id="voice_language"><option>Indonesia</option><option>Jawa Indonesia</option><option>Jawa</option><option>Inggris</option><option>Campuran</option></select>
+          </div>
+          <div class="field"><label>Dialek / logat</label><input id="voice_dialect"></div>
+        </div>
+        <div class="field"><label>Catatan pengucapan</label><textarea id="language_notes"></textarea></div>
+        <div class="field"><label>Voice ID Gemini *</label><select id="voice_id" required><option value="">Pilih Voice ID</option></select></div>
+        <div class="field"><label>Deskripsi suara</label><textarea id="voice_description"></textarea></div>
+        <div class="rule">Emosi hanya untuk kebutuhan dialog atau tes suara. Emosi tidak mengganti Voice ID.</div>
+        <div class="field"><label>Suasana untuk tes dialog</label>
+          <select id="test_emotion">
+            <option value="neutral">Neutral</option><option value="cheerful">Ceria</option>
+            <option value="sad">Sedih</option><option value="angry">Marah</option>
+            <option value="calm">Tenang</option><option value="excited">Bersemangat</option>
+            <option value="whisper">Berbisik</option><option value="serious">Serius</option>
+          </select>
+        </div>
+        <div class="field"><label>Kalimat tes suara</label><textarea id="test_text">Halo, apa kabar? Senang bertemu denganmu hari ini.</textarea></div>
+        <div class="actions">
+          <button class="btn" type="button" id="testVoice">TES SUARA GEMINI</button>
+          <button class="btn primary" type="submit" id="saveCharacter">SIMPAN KARAKTER</button>
+          <button class="btn" type="button" id="cancelForm">BATAL / KOSONGKAN</button>
+        </div>
+        <p id="formMessage" class="hint">Pilih Voice ID dan tes suaranya sebelum menyimpan karakter.</p>
+        <div id="testAudioPreview"></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Daftar karakter</h2>
+      <div class="toolbar">
+        <input id="search" placeholder="Cari karakter...">
+        <select id="filter">
+          <option value="all">Semua karakter</option>
+          <option value="locked">Identitas terkunci</option>
+          <option value="unlocked">Identitas terbuka</option>
+          <option value="voice">Memiliki Voice ID</option>
+          <option value="noVoice">Belum memiliki Voice ID</option>
+        </select>
+      </div>
+      <div id="characterList" class="list"><div class="empty">Memuat data karakter...</div></div>
+      <div class="rule">Data V1 dipertahankan. Halaman ini tidak menyediakan penghapusan massal atau penghapusan otomatis.</div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+const KEY_MAIN="davdesign_character_identity";
+const KEY_OLD="davdesign_characters";
+const DB_NAME="davdesign_character_bank";
+const STORE_NAME="images";
+const WORKER_URL="https://davdesign-ai-backend.akunquetsz.workers.dev";
+
+const VOICES=[
+"Zephyr","Puck","Charon","Kore","Fenrir","Leda","Orus","Aoede",
+"Callirrhoe","Autonoe","Enceladus","Iapetus","Umbriel","Algieba",
+"Despina","Erinome","Algenib","Rasalgethi","Laomedeia","Achernar",
+"Alnilam","Schedar","Gacrux","Pulcherrima","Achird","Zubenelgenubi",
+"Vindemiatrix","Sadachbia","Sadaltager","Sulafat"
+];
+
+const $=id=>document.getElementById(id);
+const fieldIds=[
+"name","role","gender","model","appearance","clothes","accessories",
+"visual_signature","personality","reference_image","voice_language",
+"voice_dialect","language_notes","voice_id","voice_description"
+];
+
+let characters=[];
+let editingId=null;
+let selectedFace=null;
+let selectedBody=null;
+let testAudioBlob=null;
+let testAudioUrl=null;
+let dbPromise=null;
+
+const voiceSelect=$("voice_id");
+VOICES.forEach(v=>{
+  const option=document.createElement("option");
+  option.value=v;
+  option.textContent=v;
+  voiceSelect.appendChild(option);
+});
+
+function normalize(c){
+  const x=Object.assign({},c||{});
+  x.id=x.id||x.character_id||"";
+  x.name=x.name||x.character_name||"";
+  x.voice_id=x.voice_id||x.voiceId||"";
+  x.voice_language=x.voice_language||x.voiceLanguage||"Indonesia";
+  x.voice_dialect=x.voice_dialect||x.voiceDialect||"";
+  x.identity_locked=Boolean(x.identity_locked||x.identityLocked);
+  return x;
+}
+
+function readCharacters(){
+  let primary=[],legacy=[];
+  try{
+    primary=JSON.parse(localStorage.getItem(KEY_MAIN)||"[]");
+    if(!Array.isArray(primary))primary=[];
+  }catch(e){primary=[];}
+  try{
+    legacy=JSON.parse(localStorage.getItem(KEY_OLD)||"[]");
+    if(!Array.isArray(legacy))legacy=[];
+  }catch(e){legacy=[];}
+
+  const source=primary.length?primary:legacy;
+  characters=source.map(normalize).filter(c=>c.id||c.name);
+  render();
+}
+
+function persistCharacters(){
+  const data=JSON.stringify(characters);
+  localStorage.setItem(KEY_MAIN,data);
+  localStorage.setItem(KEY_OLD,data);
+}
+
+function openDB(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+    const request=indexedDB.open(DB_NAME);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains(STORE_NAME)){
+        db.createObjectStore(STORE_NAME,{keyPath:"id"});
+      }
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+  });
+  return dbPromise;
+}
+
+async function getMedia(id){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,"readonly");
+    const request=tx.objectStore(STORE_NAME).get(id);
+    request.onsuccess=()=>resolve(request.result||null);
+    request.onerror=()=>reject(request.error);
+  });
+}
+
+/* Menggabungkan media baru dengan record lama.
+   Field gambar/audio yang sudah ada tidak ditimpa. */
+async function mergeMedia(id,changes){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE_NAME,"readwrite");
+    const store=tx.objectStore(STORE_NAME);
+    const request=store.get(id);
+    request.onsuccess=()=>{
+      const old=request.result||{id:id};
+      store.put(Object.assign({},old,changes,{id:id}));
+    };
+    request.onerror=()=>reject(request.error);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+
+function nextId(){
+  let max=0;
+  characters.forEach(c=>{
+    const match=String(c.id||"").match(/^CHAR-(\d+)$/);
+    if(match)max=Math.max(max,Number(match[1]));
+  });
+  return "CHAR-"+String(max+1).padStart(3,"0");
+}
+
+function snapshot(c){
+  const out={};
+  fieldIds.forEach(k=>out[k]=c[k]||"");
+  return out;
+}
+
+function esc(value){
+  return String(value==null?"":value).replace(/[&<>"']/g,ch=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+}
+
+function message(text,error){
+  $("formMessage").textContent=text;
+  $("formMessage").style.color=error?"#ff9999":"#9ba7ba";
+}
+
+function updateVoiceOptions(){
+  const selected=voiceSelect.value;
+  const used=characters
+    .filter(c=>c.id!==editingId)
+    .map(c=>c.voice_id)
+    .filter(Boolean);
+
+  Array.from(voiceSelect.options).forEach(option=>{
+    if(!option.value)return;
+    const occupied=used.includes(option.value);
+    option.disabled=occupied;
+    option.textContent=occupied
+      ?option.value+" — sudah digunakan"
+      :option.value;
+  });
+  if(selected)voiceSelect.value=selected;
+}
+
+function render(){
+  $("totalCount").textContent=characters.length;
+  $("voiceCount").textContent=characters.filter(c=>c.voice_id).length;
+  $("noVoiceCount").textContent=characters.filter(c=>!c.voice_id).length;
+
+  const query=$("search").value.trim().toLowerCase();
+  const filter=$("filter").value;
+
+  const filtered=characters.filter(c=>{
+    const text=[c.id,c.name,c.role,c.voice_id].join(" ").toLowerCase();
+    if(query&&!text.includes(query))return false;
+    if(filter==="locked"&&!c.identity_locked)return false;
+    if(filter==="unlocked"&&c.identity_locked)return false;
+    if(filter==="voice"&&!c.voice_id)return false;
+    if(filter==="noVoice"&&c.voice_id)return false;
+    return true;
+  });
+
+  const root=$("characterList");
+  root.replaceChildren();
+
+  if(!filtered.length){
+    const empty=document.createElement("div");
+    empty.className="empty";
+    empty.textContent=characters.length
+      ?"Tidak ada karakter yang cocok."
+      :"Belum ada karakter pada penyimpanan perangkat ini.";
+    root.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(c=>{
+    const card=document.createElement("article");
+    card.className="character";
+    const badge=c.identity_locked
+      ?'<span class="pill lock">IDENTITAS TERKUNCI</span>'
+      :'<span class="pill open">IDENTITAS TERBUKA</span>';
+
+    card.innerHTML=
+      '<div class="char-head"><div><h3>'+esc(c.name||"Tanpa nama")+'</h3>'+
+      '<div class="char-meta">ID: '+esc(c.id)+
+      '<br>Peran: '+esc(c.role||"-")+
+      '<br>Voice ID: '+esc(c.voice_id||"Belum dipilih")+
+      '</div></div>'+badge+'</div>'+
+      '<div class="details"><b>Ciri fisik:</b> '+esc(c.appearance||"-")+
+      '<br><b>Pakaian:</b> '+esc(c.clothes||"-")+
+      '<br><b>Bahasa:</b> '+esc(c.voice_language||"Indonesia")+
+      '<br><b>Dialek:</b> '+esc(c.voice_dialect||"-")+'</div>'+
+      '<div class="char-media" id="media-'+esc(c.id)+'"></div>'+
+      '<div class="audio-state">'+(c.audio_file_id?"Audio tercatat pada profil":"Periksa audio tersimpan")+'</div>'+
+      '<div class="char-actions">'+
+      '<button class="btn" data-action="edit" data-id="'+esc(c.id)+'">EDIT</button>'+
+      '<button class="btn" data-action="unlock" data-id="'+esc(c.id)+'">'+
+      (c.identity_locked?"BUKA KUNCI":"KUNCI IDENTITAS")+'</button>'+
+      '<button class="btn" data-action="audio" data-id="'+esc(c.id)+'">LIHAT AUDIO</button>'+
+      '</div>';
+
+    root.appendChild(card);
+    loadCardMedia(c);
+  });
+
+  updateVoiceOptions();
+}
+
+async function loadCardMedia(c){
+  try{
+    const media=await getMedia(c.id);
+    const target=$("media-"+c.id);
+    if(!target||!media)return;
+    ["face","body"].forEach(kind=>{
+      if(media[kind] instanceof Blob){
+        const img=document.createElement("img");
+        img.alt=kind==="face"?"Gambar wajah":"Gambar tubuh";
+        img.src=URL.createObjectURL(media[kind]);
+        target.appendChild(img);
+      }
+    });
+  }catch(e){}
+}
+
+function showPreview(file,elementId,label){
+  const box=$(elementId);
+  box.replaceChildren();
+  if(!file){
+    box.textContent=label+" belum dipilih";
+    return;
+  }
+  const img=document.createElement("img");
+  img.alt=label;
+  img.src=URL.createObjectURL(file);
+  box.appendChild(img);
+}
+
+$("faceFile").addEventListener("change",e=>{
+  selectedFace=e.target.files[0]||null;
+  showPreview(selectedFace,"facePreview","Gambar wajah");
+});
+
+$("bodyFile").addEventListener("change",e=>{
+  selectedBody=e.target.files[0]||null;
+  showPreview(selectedBody,"bodyPreview","Gambar tubuh");
+});
+
+function resetForm(){
+  $("characterForm").reset();
+  editingId=null;
+  selectedFace=null;
+  selectedBody=null;
+  testAudioBlob=null;
+
+  if(testAudioUrl){
+    URL.revokeObjectURL(testAudioUrl);
+    testAudioUrl=null;
+  }
+
+  $("facePreview").textContent="Gambar wajah belum dipilih";
+  $("bodyPreview").textContent="Gambar tubuh belum dipilih";
+  $("testAudioPreview").replaceChildren();
+  $("formTitle").textContent="Tambah karakter";
+  $("saveCharacter").textContent="SIMPAN KARAKTER";
+  message("Pilih Voice ID dan tes suaranya sebelum menyimpan.",false);
+  updateVoiceOptions();
+}
+
+function fillForm(c){
+  fieldIds.forEach(id=>{
+    if($(id))$(id).value=c[id]||"";
+  });
+  editingId=c.id;
+  $("formTitle").textContent="Edit karakter · "+c.id;
+  $("saveCharacter").textContent="SIMPAN PERUBAHAN";
+  $("facePreview").textContent=c.face_image_id
+    ?"Gambar wajah tersimpan. Pilih file baru jika ingin mengganti."
+    :"Gambar wajah belum dipilih";
+  $("bodyPreview").textContent=c.body_image_id
+    ?"Gambar tubuh tersimpan. Pilih file baru jika ingin mengganti."
+    :"Gambar tubuh belum dipilih";
+  updateVoiceOptions();
+  message("Mode edit aktif.",false);
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function decodeAudio(value,mime){
+  if(typeof value!=="string")throw new Error("Data audio dari Worker tidak valid.");
+  const raw=value.includes(",")?value.split(",").pop():value;
+  const binary=atob(raw);
+  const bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:mime||"audio/wav"});
+}
+
+$("testVoice").addEventListener("click",async()=>{
+  const voice=$("voice_id").value;
+  const text=$("test_text").value.trim();
+  const emotion=$("test_emotion").value;
+
+  if(!voice){message("Pilih Voice ID terlebih dahulu.",true);return;}
+  if(!text){message("Masukkan kalimat tes suara.",true);return;}
+
+  const button=$("testVoice");
+  button.disabled=true;
+  button.textContent="MEMBUAT AUDIO...";
+  message("Menghubungi layanan tes suara. Audio belum disimpan.",false);
+
+  try{
+    const response=await fetch(WORKER_URL+"/api/tts/preview",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text:text,voice:voice,style:emotion})
+    });
+    const data=await response.json();
+
+    if(!response.ok||!data.success||!data.audio){
+      throw new Error(data.message||data.error||"Layanan tes suara belum tersedia.");
+    }
+
+    testAudioBlob=decodeAudio(data.audio,data.mimeType);
+
+    if(testAudioUrl)URL.revokeObjectURL(testAudioUrl);
+    testAudioUrl=URL.createObjectURL(testAudioBlob);
+
+    const box=$("testAudioPreview");
+    box.replaceChildren();
+    const audio=document.createElement("audio");
+    audio.controls=true;
+    audio.src=testAudioUrl;
+    box.appendChild(audio);
+
+    message("Tes berhasil. Audio baru disimpan setelah SIMPAN KARAKTER ditekan.",false);
+  }catch(error){
+    message("Tes suara belum berhasil: "+error.message,true);
+  }finally{
+    button.disabled=false;
+    button.textContent="TES SUARA GEMINI";
+  }
+});
+
+$("characterForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+
+  const name=$("name").value.trim();
+  const voice=$("voice_id").value;
+
+  if(!name||!$("appearance").value.trim()||!$("clothes").value.trim()||!voice){
+    message("Lengkapi nama, ciri fisik, pakaian, dan Voice ID.",true);
+    return;
+  }
+
+  const conflict=characters.find(c=>c.voice_id===voice&&c.id!==editingId);
+  if(conflict){
+    message("Voice ID "+voice+" sudah digunakan oleh "+conflict.name+".",true);
+    return;
+  }
+
+  const existing=characters.find(c=>c.id===editingId);
+  if(existing&&existing.identity_locked){
+    message("Identitas masih terkunci. Buka kunci terlebih dahulu.",true);
+    return;
+  }
+
+  const id=editingId||nextId();
+  const data={};
+  fieldIds.forEach(k=>data[k]=$(k).value.trim());
+
+  const character=Object.assign({},existing||{},data,{
+    id:id,
+    character_id:id,
+    voiceId:voice,
+    voice_id:voice,
+    voice_language:data.voice_language||"Indonesia",
+    identity_locked:true,
+    updated_at:new Date().toISOString()
+  });
+
+  if(!existing){
+    character.created_at=new Date().toISOString();
+    character.identity_history=[];
+  }else{
+    const history=Array.isArray(existing.identity_history)
+      ?existing.identity_history.slice():[];
+    history.push({
+      changed_at:new Date().toISOString(),
+      snapshot:snapshot(existing)
+    });
+    character.identity_history=history;
+  }
+
+  character.identity_snapshot=snapshot(character);
+
+  if(selectedFace)character.face_image_id=id;
+  if(selectedBody)character.body_image_id=id;
+
+  const saveButton=$("saveCharacter");
+  saveButton.disabled=true;
+  saveButton.textContent="MENYIMPAN...";
+
+  try{
+    const mediaChanges={};
+    if(selectedFace)mediaChanges.face=selectedFace;
+    if(selectedBody)mediaChanges.body=selectedBody;
+
+    if(testAudioBlob){
+      mediaChanges.audio=testAudioBlob;
+      character.audio_file_id=id;
+      character.audio_updated_at=new Date().toISOString();
+    }
+
+    if(Object.keys(mediaChanges).length){
+      await mergeMedia(id,mediaChanges);
+    }
+
+    const index=characters.findIndex(c=>c.id===id);
+    if(index>=0)characters[index]=character;
+    else characters.push(character);
+
+    persistCharacters();
+    resetForm();
+    render();
+    message("Karakter "+name+" berhasil disimpan.",false);
+
+  }catch(error){
+    message("Penyimpanan gagal: "+error.message,true);
+  }finally{
+    saveButton.disabled=false;
+    saveButton.textContent="SIMPAN KARAKTER";
+  }
+});
+
+$("cancelForm").addEventListener("click",resetForm);
+$("search").addEventListener("input",render);
+$("filter").addEventListener("change",render);
+
+$("characterList").addEventListener("click",async e=>{
+  const button=e.target.closest("button[data-action]");
+  if(!button)return;
+
+  const character=characters.find(c=>c.id===button.dataset.id);
+  if(!character)return;
+
+  const action=button.dataset.action;
+
+  if(action==="edit"){
+    if(character.identity_locked){
+      alert("Identitas masih terkunci. Tekan BUKA KUNCI terlebih dahulu.");
+      return;
+    }
+    fillForm(character);
+  }
+
+  if(action==="unlock"){
+    if(character.identity_locked){
+      if(!confirm("Buka kunci identitas "+character.name+"?"))return;
+      character.identity_locked=false;
+    }else{
+      if(!confirm("Kunci identitas "+character.name+" sekarang?"))return;
+      character.identity_locked=true;
+      character.identity_snapshot=snapshot(character);
+    }
+    try{
+      persistCharacters();
+      render();
+    }catch(error){
+      alert("Gagal menyimpan status kunci: "+error.message);
+    }
+  }
+
+  if(action==="audio"){
+    try{
+      const media=await getMedia(character.id);
+      if(media&&media.audio instanceof Blob){
+        const url=URL.createObjectURL(media.audio);
+        const player=document.createElement("audio");
+        player.controls=true;
+        player.src=url;
+        player.style.display="block";
+        player.style.marginTop="10px";
+        button.parentElement.appendChild(player);
+      }else{
+        alert("Belum ada audio tersimpan untuk karakter ini.");
+      }
+    }catch(error){
+      alert("Tidak dapat membaca audio: "+error.message);
+    }
+  }
+});
+
+readCharacters();
+})();
+</script>
+</body>
+</html>
