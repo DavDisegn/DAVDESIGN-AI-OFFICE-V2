@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131c">
+<title>DAVDESIGN AI OFFICE V2</title>
+<style>
+:root{
+ --bg:#10131c;--panel:#191e2b;--panel2:#202738;--line:#30394b;
+ --text:#f3f5fa;--muted:#9ba7ba;--red:#e34b50;--green:#48bd91;
+ --gold:#e8b85d;--blue:#8fb5ff;--danger:#ff9999;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:250px;padding:22px 15px;background:#151a26;border-right:1px solid var(--line);overflow-y:auto;z-index:20}
+.brand{padding:8px 10px 22px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.brand-mark{color:var(--red);font-weight:900;font-size:22px;letter-spacing:1px}
+.brand small{display:block;color:var(--muted);margin-top:6px;font-size:11px}
+.nav-label{color:#77849a;font-size:11px;font-weight:bold;letter-spacing:1.4px;padding:13px 10px 7px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:11px;padding:12px 11px;border:0;border-radius:9px;background:transparent;color:#c5ccda;text-align:left;margin:3px 0;text-decoration:none;font-size:14px;cursor:pointer}
+.nav-btn:hover,.nav-btn.active{background:#293247;color:white}
+.nav-btn.active{border-left:3px solid var(--red)}
+.main{margin-left:250px;min-height:100vh}
+.topbar{min-height:68px;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:rgba(16,19,28,.96);position:sticky;top:0;z-index:10}
+.topbar-title{font-weight:bold}
+.top-status{color:var(--green);font-size:12px;border:1px solid #285a4c;border-radius:20px;padding:7px 11px}
+.menu-toggle{display:none;background:var(--panel2);color:white;border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.content{max-width:1250px;margin:auto;padding:28px}
+.page{display:none}.page.active{display:block}
+.eyebrow{color:var(--red);font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:29px;margin:9px 0 12px}h2{font-size:19px;margin:0 0 14px}h3{font-size:15px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.6}
+.welcome{background:linear-gradient(120deg,#252d42,#1b202d);border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:25px}
+.welcome p{max-width:720px;margin-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:18px 0 28px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;min-width:0}
+.panel{margin:16px 0}
+.metric{color:white;font-size:25px;font-weight:bold;margin:9px 0 4px}
+.muted{color:var(--muted);font-size:13px}
+.icon{font-size:23px}
+.ratio,.chip{display:inline-block;color:#a9c1ff;background:#202d4b;border:1px solid #354d7c;padding:6px 10px;border-radius:20px;font-size:11px;margin:4px 5px 4px 0}
+.notice{background:#292719;border:1px solid #62552c;color:#e8d69a;border-radius:10px;padding:13px;font-size:13px;line-height:1.6;margin:14px 0}
+.info{background:#172438;border:1px solid #304967;color:#c9dcf8;border-radius:10px;padding:13px;font-size:13px;line-height:1.6;margin:14px 0}
+.success{background:#14271f;border:1px solid #285a43;color:#a8edc2;border-radius:10px;padding:12px;font-size:13px;line-height:1.5;margin:12px 0}
+.warning{background:#30251d;border:1px solid #765335;color:#f5c99d;border-radius:10px;padding:12px;font-size:13px;line-height:1.5;margin:12px 0}
+.inactive-label{display:inline-block;color:#e8d69a;border:1px solid #62552c;background:#292719;padding:5px 9px;border-radius:20px;font-size:11px}
+.division{display:flex;gap:12px;align-items:center}.division .icon{width:32px}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:#111c2d;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;min-width:0}
+.stat strong{display:block;font-size:22px;color:var(--gold)}.stat span{font-size:11px;color:var(--muted)}
+.btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:bold;font-size:12px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.primary{background:var(--gold);color:#172033}.btn.secondary{background:var(--panel2);color:white;border:1px solid var(--line)}.btn.red{background:#512a32;color:#ffd7da;border:1px solid #85434d}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.status{padding:12px;border-radius:9px;background:#101827;color:#cbd5e1;font-size:13px;line-height:1.55;margin-top:12px;overflow-wrap:anywhere;white-space:pre-wrap}
+.status.good{border:1px solid #397b59;color:#a8edc2}.status.bad{border:1px solid #914c4c;color:#ffb4b4}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin:9px 0;min-width:0}.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:#cbd2df;margin-bottom:6px}
+input,textarea,select{width:100%;padding:11px;background:#111722;color:white;border:1px solid var(--line);border-radius:8px;min-width:0}
+textarea{min-height:105px;resize:vertical;line-height:1.5}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.list{display:grid;gap:11px}
+.item{background:#111c2d;border:1px solid var(--line);border-radius:11px;padding:14px;min-width:0}
+.item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.item-title{font-weight:bold;color:#f4f6fa;overflow-wrap:anywhere}
+.item-meta{font-size:11px;color:var(--muted);line-height:1.6;margin-top:5px;white-space:pre-wrap}
+.item p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.badge{display:inline-block;border-radius:18px;padding:5px 8px;font-size:10px;font-weight:bold;background:#293247;color:#d6e0f2}
+.badge.green{background:#173b2d;color:#a8edc2}.badge.yellow{background:#42351e;color:#f3d69b}.badge.red{background:#48272c;color:#ffb4b4}
+pre.plan-json{white-space:pre-wrap;overflow-wrap:anywhere;background:#0c1420;border:1px solid var(--line);padding:12px;border-radius:9px;color:#cfdbed;font-size:11px;line-height:1.5;max-height:360px;overflow:auto}
+.review-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+.divider{height:1px;background:var(--line);margin:14px 0}
+a.inline-link{color:var(--gold);text-decoration:none}
+.footer{color:#77849a;text-align:center;font-size:12px;padding:30px 10px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.review-layout{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{transform:translateX(-100%);transition:transform .25s ease;box-shadow:10px 0 30px #0008}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:12px 15px}.menu-toggle{display:inline-block}.content{padding:19px 15px}h1{font-size:24px}.welcome{padding:21px}.grid{gap:10px}.card,.panel{padding:14px}}
+@media(max-width:480px){.grid,.grid.two,.form-grid{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.field.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">DAVDESIGN</div><small>AI OFFICE V2 · ANIMATION STUDIO</small></div>
+ <div class="nav-label">KANTOR UTAMA</div>
+ <button class="nav-btn active" data-page="home">🏢 Dashboard</button>
+ <a class="nav-btn" href="dashboard/david.html">👔 Ruang David</a>
+ <div class="nav-label">MANAJEMEN</div>
+ <button class="nav-btn" data-page="divisions">🏬 Delapan Divisi</button>
+ <a class="nav-btn" href="dashboard/characters.html">🎭 Bank Karakter</a>
+ <a class="nav-btn" href="dashboard/locations.html">🌄 Bank Latar</a>
+ <div class="nav-label">PRODUKSI</div>
+ <button class="nav-btn" data-page="production">🎬 Produksi Animasi</button>
+ <button class="nav-btn" data-page="revisions">📝 Pemeriksaan & Revisi</button>
+ <button class="nav-btn" data-page="publication">📤 Penyerahan Publikasi</button>
+ <div class="nav-label">SISTEM</div>
+ <button class="nav-btn" data-page="settings">⚙️ Pengaturan & Status</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div style="display:flex;align-items:center;gap:12px"><button class="menu-toggle" id="menuToggle" aria-label="Buka menu">☰</button><span class="topbar-title">DAVDESIGN AI OFFICE</span></div>
+ <span class="top-status" id="headerStatus">● Dashboard siap</span>
+</header>
+
+<div class="content">
+<section class="page active" id="home">
+ <div class="welcome">
+  <div class="eyebrow">Animation Production Office</div>
+  <h1>Selamat Datang di DAVDESIGN</h1>
+  <p>Anda memberikan ide dan naskah. David mengoordinasikan pekerjaan. Bank Karakter dan Bank Latar menjaga kesinambungan. Anda memeriksa dan memutuskan hasil akhir.</p>
+  <span class="ratio">Standar: 3D sinematik realistis · 16:9 · 24 FPS</span>
+ </div>
+ <h2>Ringkasan Kantor</h2>
+ <div class="grid">
+  <div class="card"><div class="icon">👔</div><div class="metric">David</div><div class="muted">Direktur Utama</div></div>
+  <div class="card"><div class="icon">🏬</div><div class="metric">8</div><div class="muted">Divisi perusahaan</div></div>
+  <div class="card"><div class="icon">🎭</div><div class="metric" id="homeCharacterCount">—</div><div class="muted">Data Bank Karakter lokal</div></div>
+  <div class="card"><div class="icon">🌄</div><div class="metric" id="homeLocationCount">—</div><div class="muted">Data Bank Latar lokal</div></div>
+ </div>
+ <div class="metric-grid">
+  <div class="stat"><strong id="homePlanCount">0</strong><span>Storyboard tersimpan</span></div>
+  <div class="stat"><strong id="homeReviewCount">0</strong><span>Perlu diperiksa</span></div>
+  <div class="stat"><strong id="homeRevisionCount">0</strong><span>Catatan revisi</span></div>
+  <div class="stat"><strong id="homeHandoffCount">0</strong><span>Paket penyerahan</span></div>
+ </div>
+ <div class="notice"><strong>Aturan utama:</strong> David tidak boleh mengubah cerita atau dialog Anda. Sistem hanya menyimpan naskah asli dan hasil storyboard untuk diperiksa. Video final belum bisa dibuat otomatis karena mesin render 3D belum terhubung.</div>
+ <div class="btn-row"><a class="btn primary" href="dashboard/david.html">BUKA RUANG DAVID</a><button class="btn secondary" data-go="production">LIHAT PRODUKSI</button><button class="btn secondary" data-go="revisions">BUKA PEMERIKSAAN</button></div>
+</section>
+
+<section class="page" id="divisions">
+ <div class="eyebrow">Organization</div><h1>Delapan Divisi</h1><p>Struktur tanggung jawab kantor produksi DAVDESIGN.</p>
+ <div class="grid" id="divisionGrid"></div>
+</section>
+
+<section class="page" id="production">
+ <div class="eyebrow">Animation Studio</div><h1>Produksi Animasi</h1>
+ <p>Halaman ini membaca perintah lokal dari Ruang David dan storyboard dari AI Director. Daftar ini tidak mengklaim sebuah video sudah dirender.</p>
+ <div class="notice"><strong>Target produksi:</strong> animasi 3D sinematik realistis, karakter dan latar dari bank milik Anda, 16:9 horizontal, 24 FPS. Mesin render, rigging 3D, animasi tubuh/wajah, lip-sync, subtitle, dan penggabungan MP4 belum terhubung pada Worker gratis saat ini.</div>
+ <div class="metric-grid">
+  <div class="stat"><strong id="productionJobsCount">0</strong><span>Perintah tersimpan</span></div>
+  <div class="stat"><strong id="productionPlansCount">0</strong><span>Storyboard diterima</span></div>
+  <div class="stat"><strong id="productionNeedsReview">0</strong><span>Menunggu pemeriksaan</span></div>
+  <div class="stat"><strong id="productionRenderedCount">0</strong><span>Video final terverifikasi</span></div>
+ </div>
+ <div class="btn-row"><a class="btn primary" href="dashboard/david.html">BUAT PERINTAH DI RUANG DAVID</a><button class="btn secondary" id="refreshProduction">SEGARKAN DAFTAR</button></div>
+ <div class="panel"><div class="item-head"><h2>Daftar episode dan pekerjaan</h2><span class="small" id="productionLastRefresh">Belum diperbarui</span></div><div class="list" id="productionList"><div class="status">Memuat arsip produksi...</div></div></div>
+</section>
+
+<section class="page" id="revisions">
+ <div class="eyebrow">Owner Review Room</div><h1>Pemeriksaan & Revisi</h1>
+ <p>Pilih storyboard untuk diperiksa. Catatan revisi disimpan sebagai riwayat terpisah dan tidak menimpa naskah atau storyboard asli.</p>
+ <div class="notice">Persetujuan di halaman ini hanya menyetujui storyboard. Persetujuan ini bukan persetujuan video final dan bukan perintah untuk memublikasikan video.</div>
+ <div class="review-layout">
+  <section class="panel"><h2>Pilih storyboard</h2><div class="field"><label for="reviewPlanSelect">Episode / storyboard</label><select id="reviewPlanSelect"><option value="">Memuat storyboard...</option></select></div><div id="reviewList" class="list"></div></section>
+  <section class="panel"><h2>Detail pemeriksaan</h2><div id="reviewDetail" class="status">Pilih storyboard dari daftar.</div><div class="field"><label for="reviewNote">Catatan Anda untuk David / tim produksi</label><textarea id="reviewNote" placeholder="Contoh: posisi kamera adegan 2 perlu lebih dekat. Jangan ubah satu pun dialog asli."></textarea></div><div class="btn-row"><button class="btn red" id="requestRevision" type="button">SIMPAN CATATAN / MINTA REVISI</button><button class="btn primary" id="approveStoryboard" type="button">SETUJUI STORYBOARD</button></div><div id="reviewActionStatus" class="status">Belum ada tindakan.</div><div class="divider"></div><h3>Riwayat pemeriksaan</h3><div id="reviewHistory" class="list"><div class="small">Belum ada riwayat.</div></div></section>
+ </div>
+</section>
+
+<section class="page" id="publication">
+ <div class="eyebrow">Owner Handoff</div><h1>Penyerahan Publikasi</h1>
+ <p>Halaman ini menyiapkan informasi untuk diserahkan kepada Anda. Tidak ada unggah otomatis ke YouTube atau platform lain.</p>
+ <div class="warning"><strong>Perhatian:</strong> Worker gratis belum menghasilkan MP4. Isi tautan video hanya setelah Anda benar-benar mempunyai file final dan sudah mengunggahnya ke tempat penyimpanan yang Anda pilih. Jangan mengisi tautan storyboard sebagai video.</div>
+ <section class="panel"><h2>Siapkan paket penyerahan</h2>
+  <div class="form-grid">
+   <div class="field full"><label for="publicationPlanSelect">Pilih episode</label><select id="publicationPlanSelect"><option value="">Pilih storyboard / episode</option></select></div>
+   <div class="field full"><label for="publicationTitle">Judul publikasi</label><input id="publicationTitle" maxlength="180" placeholder="Judul video"></div>
+   <div class="field full"><label for="publicationDescription">Deskripsi video</label><textarea id="publicationDescription" placeholder="Deskripsi untuk platform publikasi"></textarea></div>
+   <div class="field full"><label for="publicationTags">Tag / kata kunci (pisahkan dengan koma)</label><input id="publicationTags" placeholder="animasi, cerita, DAVDESIGN"></div>
+   <div class="field full"><label for="publicationVideoUrl">Tautan file video final (opsional untuk draft)</label><input id="publicationVideoUrl" type="url" placeholder="https://..."></div>
+  </div>
+  <label style="display:flex;align-items:flex-start;gap:9px;margin-top:10px"><input id="ownerCheckedVideo" type="checkbox" style="width:auto;margin-top:2px"><span>Saya sudah memeriksa file video final dan memastikan tautan di atas benar.</span></label>
+  <div class="btn-row"><button class="btn secondary" id="savePublicationDraft" type="button">SIMPAN DRAFT MATERI</button><button class="btn primary" id="markHandoffReady" type="button">TANDAI SIAP DISERAHKAN</button></div>
+  <div class="status" id="publicationStatus">Draft publikasi belum disimpan.</div>
+ </section>
+ <section class="panel"><h2>Arsip paket penyerahan</h2><div class="list" id="publicationList"><div class="status">Belum ada paket penyerahan.</div></div></section>
+ <div class="info">Keputusan, akun tujuan, waktu, dan tindakan publikasi tetap berada di tangan pemilik. DAVDESIGN hanya menyiapkan materi dan catatan penyerahan.</div>
+</section>
+
+<section class="page" id="settings">
+ <div class="eyebrow">System Overview</div><h1>Pengaturan & Status</h1>
+ <div class="grid two">
+  <div class="card"><h3>GitHub Pages</h3><p>Antarmuka dashboard DAVDESIGN AI OFFICE.</p><span class="badge green">Halaman statis</span></div>
+  <div class="card"><h3>Cloudflare Worker</h3><p>Penghubung AI Director dan Character Voice Studio.</p><span class="badge" id="workerBadge">Belum diperiksa</span></div>
+  <div class="card"><h3>Bank Karakter / Bank Latar</h3><p>Data versi V1/V2 tersimpan di penyimpanan browser perangkat.</p><span class="badge">Local browser storage</span></div>
+  <div class="card"><h3>Video 3D final</h3><p>Mesin render belum tersambung pada edisi gratis ini.</p><span class="badge yellow">BELUM TERHUBUNG</span></div>
+ </div>
+ <div class="btn-row"><button class="btn primary" id="checkWorker" type="button">PERIKSA KONEKSI WORKER</button></div>
+ <div id="workerStatus" class="status">Belum dilakukan pemeriksaan koneksi.</div>
+ <div id="providerStatus" class="status">Status penyedia AI belum diperiksa.</div>
+</section>
+
+<div class="footer">DAVDESIGN AI OFFICE V2 · Pemilik memegang keputusan akhir</div>
+</div>
+</main>
+
+<script>
+"use strict";
+
+// Arsip lama tetap dibaca. Antrean revisi memakai kunci baru yang terpisah.
+const KEYS={
+ characters:"davdesign_character_identity",
+ charactersOld:"davdesign_characters",
+ locations:"davdesign_locations",
+ locationsOld:"davdesign_backgrounds",
+ jobs:"davdesign_v2_production_jobs",
+ requests:"davdesign_v2_local_requests",
+ plans:"davdesign_v2_director_plans",
+ reviews:"davdesign_v2_review_history",
+ publication:"davdesign_v2_publication_handoffs",
+ revisionQueue:"davdesign_v2_revision_queue"
+};
+const WORKER="https://davdesign-ai-core.akunquetsz.workers.dev";
+const $=id=>document.getElementById(id);
+let selectedReviewPlanId="";
+
+function readArray(key){
+ try{const value=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(value)?value:[]}
+ catch(error){console.warn("Arsip tidak dapat dibaca:",key,error);return []}
+}
+function writeArrayAppendOnly(key,item){
+ let list;
+ try{const raw=localStorage.getItem(key);list=raw?JSON.parse(raw):[];if(!Array.isArray(list))throw new Error("Format arsip bukan daftar.")}
+ catch(error){throw new Error("Arsip "+key+" tidak dapat dibaca. Data lama tidak ditimpa.")}
+ list.push(item);
+ localStorage.setItem(key,JSON.stringify(list));
+ return list;
+}
+function getFirstArray(keys){for(const key of keys){const list=readArray(key);if(list.length)return list}return []}
+function safeText(value){return String(value==null?"":value)}
+function cleanText(value){return safeText(value).trim()}
+function dateLabel(value){if(!value)return "Tanggal tidak tersedia";const d=new Date(value);return Number.isNaN(d.getTime())?safeText(value):d.toLocaleString("id-ID")}
+function scriptKey(value){return cleanText(value).replace(/\r/g,"").trim()}
+function getPlans(){return readArray(KEYS.plans)}
+function getJobs(){return readArray(KEYS.jobs)}
+function getReviews(){return readArray(KEYS.reviews)}
+function getHandoffs(){return readArray(KEYS.publication)}
+function latestReview(planId){return getReviews().filter(x=>x.plan_id===planId).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))[0]||null}
+function planTitle(plan,index){const script=plan.source_script||"";const first=script.split(/\r?\n/).find(x=>x.trim())||"Storyboard";return "Episode "+(index+1)+" · "+first.slice(0,70)}
+function planStatus(plan){const review=latestReview(plan.id);if(review?.action==="STORYBOARD_APPROVED")return {label:"Storyboard disetujui",kind:"green"};if(review?.action==="REVISION_REQUESTED")return {label:"Menunggu revisi",kind:"yellow"};return {label:"Menunggu pemeriksaan",kind:"yellow"}}
+function allEpisodes(){
+ const plans=getPlans();const jobs=getJobs();const out=[];const usedScripts=new Set();
+ for(const plan of plans){
+  const key=scriptKey(plan.source_script);
+  const job=jobs.find(x=>scriptKey(x.script)===key)||null;
+  if(key)usedScripts.add(key);
+  out.push({id:plan.id,plan,job,script:plan.source_script||job?.script||"",created_at:plan.created_at||job?.created_at||"",hasPlan:true});
+ }
+ for(const job of jobs){const key=scriptKey(job.script);if(key&&usedScripts.has(key))continue;out.push({id:job.id,plan:null,job,script:job.script||"",created_at:job.created_at||"",hasPlan:false})}
+ out.sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+ return out;
+}
+function setPage(pageId){
+ document.querySelectorAll(".page").forEach(page=>page.classList.toggle("active",page.id===pageId));
+ document.querySelectorAll(".nav-btn[data-page]").forEach(btn=>btn.classList.toggle("active",btn.dataset.page===pageId));
+ $("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"});
+ if(pageId==="production")renderProduction();
+ if(pageId==="revisions")renderReview();
+ if(pageId==="publication")renderPublication();
+ if(pageId==="home")refreshHome();
+}
+document.querySelectorAll(".nav-btn[data-page]").forEach(btn=>btn.addEventListener("click",()=>setPage(btn.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>setPage(btn.dataset.go)));
+$("menuToggle").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+const divisions=[
+ ["👔","Direksi dan Operasional"],["🔬","Riset dan Pengembangan"],["✍️","Cerita dan Penulisan"],["🎨","Desain dan Visual"],
+ ["🎞️","Animasi"],["🎙️","Suara dan Musik"],["🔎","Quality Control"],["📣","Bisnis dan Publikasi"]
+];
+const divisionGrid=$("divisionGrid");
+divisions.forEach(item=>{const card=document.createElement("div");card.className="card division";const icon=document.createElement("div");icon.className="icon";icon.textContent=item[0];const name=document.createElement("strong");name.textContent=item[1];card.append(icon,name);divisionGrid.appendChild(card)});
+
+function refreshHome(){
+ const chars=getFirstArray([KEYS.characters,KEYS.charactersOld]);const locs=getFirstArray([KEYS.locations,KEYS.locationsOld]);const plans=getPlans();const reviews=getReviews();const handoffs=getHandoffs();
+ const needsReview=plans.filter(p=>{const r=latestReview(p.id);return !r||r.action!=="STORYBOARD_APPROVED"}).length;
+ $("homeCharacterCount").textContent=chars.length;$("homeLocationCount").textContent=locs.length;
+ $("homePlanCount").textContent=plans.length;$("homeReviewCount").textContent=needsReview;
+ $("homeRevisionCount").textContent=reviews.filter(x=>x.action==="REVISION_REQUESTED").length;
+ $("homeHandoffCount").textContent=handoffs.length;
+}
+
+function renderProduction(){
+ const plans=getPlans(),jobs=getJobs(),episodes=allEpisodes();
+ const approvedRendered=plans.filter(p=>p.video_rendered===true&&p.final_video_url).length;
+ $("productionJobsCount").textContent=jobs.length;$("productionPlansCount").textContent=plans.length;
+ $("productionNeedsReview").textContent=plans.filter(p=>{const r=latestReview(p.id);return !r||r.action!=="STORYBOARD_APPROVED"}).length;
+ $("productionRenderedCount").textContent=approvedRendered;
+ $("productionLastRefresh").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID");
+ const root=$("productionList");root.replaceChildren();
+ if(!episodes.length){const empty=document.createElement("div");empty.className="status";empty.textContent="Belum ada perintah produksi. Buka Ruang David untuk memasukkan naskah dan menyimpan perintah.";root.appendChild(empty);return}
+ episodes.forEach((ep,index)=>{
+  const box=document.createElement("article");box.className="item";
+  const head=document.createElement("div");head.className="item-head";
+  const title=document.createElement("div");title.className="item-title";title.textContent=ep.plan?planTitle(ep.plan,index):("Perintah lokal · "+(ep.job?.title||"Episode"));head.appendChild(title);
+  const badge=document.createElement("span");const state=ep.plan?planStatus(ep.plan):{label:"Naskah tersimpan — belum ada storyboard",kind:"yellow"};badge.className="badge "+state.kind;badge.textContent=state.label;head.appendChild(badge);box.appendChild(head);
+  const meta=document.createElement("div");meta.className="item-meta";meta.textContent="ID: "+ep.id+"\nTanggal: "+dateLabel(ep.created_at)+"\nStatus video: "+(ep.plan?.video_rendered===true?"Ada penanda render; periksa tautan/file final":"BELUM DIRENDER / belum terhubung")+(ep.plan?.provider?"\nAI: "+ep.plan.provider:"");box.appendChild(meta);
+  const excerpt=document.createElement("p");excerpt.textContent=(ep.script||"").slice(0,360)+(ep.script&&ep.script.length>360?"…":"");box.appendChild(excerpt);
+  const actions=document.createElement("div");actions.className="btn-row";
+  if(ep.plan){const review=document.createElement("button");review.className="btn primary";review.textContent="PERIKSA STORYBOARD";review.addEventListener("click",()=>{selectedReviewPlanId=ep.plan.id;setPage("revisions")});actions.appendChild(review)}
+  const david=document.createElement("a");david.className="btn secondary";david.href="dashboard/david.html";david.textContent="BUKA RUANG DAVID";actions.appendChild(david);
+  box.appendChild(actions);root.appendChild(box);
+ });
+}
+$("refreshProduction").addEventListener("click",renderProduction);
+
+function sceneText(plan){
+ try{return JSON.stringify(plan?.plan||{},null,2)}catch{return "Storyboard tidak dapat ditampilkan."}
+}
+function findPlan(id){return getPlans().find(p=>String(p.id)===String(id))||null}
+function renderReview(){
+ const plans=getPlans();const select=$("reviewPlanSelect");const current=selectedReviewPlanId||select.value;select.replaceChildren();
+ if(!plans.length){const option=document.createElement("option");option.value="";option.textContent="Belum ada storyboard";select.appendChild(option);selectedReviewPlanId="";$("reviewDetail").textContent="Belum ada storyboard dari AI Director. Buka Ruang David dan minta storyboard terlebih dahulu.";$("reviewHistory").replaceChildren();return}
+ plans.slice().reverse().forEach((plan,index)=>{const option=document.createElement("option");option.value=plan.id;option.textContent=(plan.id||"Storyboard")+" · "+((plan.source_script||"").split(/\r?\n/).find(x=>x.trim())||"Naskah").slice(0,48);select.appendChild(option)});
+ if(current&&plans.some(p=>p.id===current))select.value=current;else select.value=plans[plans.length-1].id;
+ selectedReviewPlanId=select.value;showReviewDetail();renderReviewList();
+}
+function renderReviewList(){
+ const root=$("reviewList");root.replaceChildren();const plans=getPlans().slice().reverse();
+ plans.forEach(plan=>{const box=document.createElement("div");box.className="item";const head=document.createElement("div");head.className="item-head";const name=document.createElement("strong");name.textContent=plan.id||"Storyboard";const state=planStatus(plan);const badge=document.createElement("span");badge.className="badge "+state.kind;badge.textContent=state.label;head.append(name,badge);box.appendChild(head);const button=document.createElement("button");button.type="button";button.className="btn secondary";button.textContent="BUKA PEMERIKSAAN";button.addEventListener("click",()=>{$("reviewPlanSelect").value=plan.id;selectedReviewPlanId=plan.id;showReviewDetail()});box.appendChild(button);root.appendChild(box)});
+}
+function showReviewDetail(){
+ const plan=findPlan($("reviewPlanSelect").value||selectedReviewPlanId);if(!plan){$("reviewDetail").textContent="Pilih storyboard.";return}
+ selectedReviewPlanId=plan.id;const state=planStatus(plan);
+ const detail="ID: "+plan.id+"\nTanggal: "+dateLabel(plan.created_at)+"\nPenyedia AI: "+(plan.provider||"Tidak dicantumkan")+"\nValidasi Worker: "+(plan.validated===true?"true":"belum dinyatakan lulus")+"\nStatus video: BELUM TERSEDIA dalam edisi gratis\nStatus review: "+state.label+"\n\nNASKAH ASLI PEMILIK:\n"+(plan.source_script||"Tidak tersedia");
+ const box=$("reviewDetail");box.replaceChildren();const p=document.createElement("pre");p.className="plan-json";p.textContent=detail;box.appendChild(p);const heading=document.createElement("h3");heading.textContent="Data storyboard";box.appendChild(heading);const pre=document.createElement("pre");pre.className="plan-json";pre.textContent=sceneText(plan);box.appendChild(pre);
+ renderReviewHistory(plan.id);
+}
+function renderReviewHistory(planId){
+ const root=$("reviewHistory");root.replaceChildren();const list=getReviews().filter(x=>x.plan_id===planId).slice().reverse();
+ if(!list.length){const note=document.createElement("div");note.className="small";note.textContent="Belum ada catatan atau keputusan pemeriksaan.";root.appendChild(note);return}
+ list.forEach(entry=>{const box=document.createElement("div");box.className="item";const title=document.createElement("strong");title.textContent=entry.action==="REVISION_REQUESTED"?"CATATAN / PERMINTAAN REVISI":"STORYBOARD DISETUJUI";box.appendChild(title);const meta=document.createElement("div");meta.className="item-meta";meta.textContent=dateLabel(entry.created_at);box.appendChild(meta);if(entry.note){const p=document.createElement("p");p.textContent=entry.note;box.appendChild(p)}root.appendChild(box)});
+}
+$("reviewPlanSelect").addEventListener("change",()=>{selectedReviewPlanId=$("reviewPlanSelect").value;showReviewDetail()});
+
+function writeReview(action){
+ const plan=findPlan($("reviewPlanSelect").value||selectedReviewPlanId);
+ if(!plan){
+  $("reviewActionStatus").className="status bad";
+  $("reviewActionStatus").textContent="Belum ada storyboard yang dipilih.";
+  return;
+ }
+
+ const note=cleanText($("reviewNote").value);
+ if(action==="REVISION_REQUESTED"&&!note){
+  $("reviewActionStatus").className="status bad";
+  $("reviewActionStatus").textContent="Tuliskan dulu bagian yang perlu diperbaiki.";
+  return;
+ }
+
+ const entry={
+  id:"REVIEW-"+Date.now(),
+  plan_id:plan.id,
+  action,
+  note,
+  created_at:new Date().toISOString(),
+  source_script_unchanged:true
+ };
+
+ const oldReviewsRaw=localStorage.getItem(KEYS.reviews);
+ const oldQueueRaw=localStorage.getItem(KEYS.revisionQueue);
+
+ try{
+  writeArrayAppendOnly(KEYS.reviews,entry);
+
+  if(action==="REVISION_REQUESTED"){
+   let queue=[];
+   const raw=localStorage.getItem(KEYS.revisionQueue);
+   if(raw){
+    queue=JSON.parse(raw);
+    if(!Array.isArray(queue))throw new Error("Format antrean revisi tidak valid.");
+   }
+
+   queue.push({
+    id:"REVISION-"+Date.now(),
+    plan_id:plan.id,
+    review_id:entry.id,
+    source_script:plan.source_script||"",
+    source_plan:plan.plan||null,
+    note,
+    created_at:entry.created_at,
+    status:"QUEUED"
+   });
+
+   localStorage.setItem(KEYS.revisionQueue,JSON.stringify(queue));
+  }
+
+  $("reviewNote").value="";
+  $("reviewActionStatus").className="status good";
+  $("reviewActionStatus").textContent=action==="REVISION_REQUESTED"
+   ? "Catatan revisi tersimpan dan antrean untuk "+plan.id+" berhasil dibuat. Belum dikirim ke Gemini; file penghubung AI Director harus diperbarui agar antrean ini diproses."
+   : "Storyboard ditandai disetujui. Ini belum menyetujui video final atau publikasi.";
+
+  renderReview();
+  refreshHome();
+
+ }catch(error){
+  try{
+   if(oldReviewsRaw===null)localStorage.removeItem(KEYS.reviews);
+   else localStorage.setItem(KEYS.reviews,oldReviewsRaw);
+   if(oldQueueRaw===null)localStorage.removeItem(KEYS.revisionQueue);
+   else localStorage.setItem(KEYS.revisionQueue,oldQueueRaw);
+  }catch(restoreError){
+   console.error("Pemulihan antrean revisi gagal:",restoreError);
+  }
+
+  $("reviewActionStatus").className="status bad";
+  $("reviewActionStatus").textContent="Catatan revisi belum berhasil disimpan: "+error.message;
+ }
+}
+$("requestRevision").addEventListener("click",()=>writeReview("REVISION_REQUESTED"));
+$("approveStoryboard").addEventListener("click",()=>{if(!confirm("Setujui storyboard ini? Persetujuan hanya untuk storyboard, bukan video final."))return;writeReview("STORYBOARD_APPROVED")});
+
+function renderPublication(){
+ const plans=getPlans();const select=$("publicationPlanSelect");const previous=select.value;select.replaceChildren();
+ const blank=document.createElement("option");blank.value="";blank.textContent="Pilih storyboard / episode";select.appendChild(blank);
+ plans.slice().reverse().forEach(plan=>{const option=document.createElement("option");option.value=plan.id;option.textContent=(plan.id||"Storyboard")+" · "+((plan.source_script||"").split(/\r?\n/).find(x=>x.trim())||"Naskah").slice(0,50);select.appendChild(option)});
+ if(previous&&plans.some(p=>p.id===previous))select.value=previous;
+ renderPublicationList();
+}
+function validHttpUrl(value){try{const u=new URL(value);return u.protocol==="https:"||u.protocol==="http:"}catch{return false}}
+function saveHandoff(ready){
+ const planId=$("publicationPlanSelect").value;const plan=planId?findPlan(planId):null;
+ if(!plan){$("publicationStatus").className="status bad";$("publicationStatus").textContent="Pilih storyboard episode terlebih dahulu.";return}
+ const title=cleanText($("publicationTitle").value);const description=cleanText($("publicationDescription").value);const tags=cleanText($("publicationTags").value);const videoUrl=cleanText($("publicationVideoUrl").value);
+ if(!title){$("publicationStatus").className="status bad";$("publicationStatus").textContent="Isi judul materi publikasi.";return}
+ if(ready&&(!validHttpUrl(videoUrl)||!$("ownerCheckedVideo").checked)){ $("publicationStatus").className="status bad";$("publicationStatus").textContent="Untuk menandai siap diserahkan, masukkan tautan HTTP/HTTPS file video final dan centang konfirmasi pemeriksaan Anda.";return}
+ const entry={id:"HANDOFF-"+Date.now(),plan_id:planId,title,description,tags,video_url:videoUrl,status:ready?"OWNER_HANDOFF_READY":"DRAFT_ONLY",owner_confirmed_video:ready&&$("ownerCheckedVideo").checked,created_at:new Date().toISOString(),auto_published:false};
+ try{writeArrayAppendOnly(KEYS.publication,entry);$("publicationStatus").className="status good";$("publicationStatus").textContent=ready?"Paket ditandai siap diserahkan kepada pemilik. Tidak ada publikasi otomatis.":"Draft materi publikasi berhasil disimpan. Belum dinyatakan siap karena belum ada konfirmasi video final.";renderPublicationList();refreshHome();}
+ catch(error){$("publicationStatus").className="status bad";$("publicationStatus").textContent=error.message}
+}
+function renderPublicationList(){
+ const root=$("publicationList");root.replaceChildren();const list=getHandoffs().slice().reverse();
+ if(!list.length){const empty=document.createElement("div");empty.className="status";empty.textContent="Belum ada paket penyerahan.";root.appendChild(empty);return}
+ list.forEach(item=>{const box=document.createElement("article");box.className="item";const head=document.createElement("div");head.className="item-head";const title=document.createElement("strong");title.textContent=item.title||"Paket publikasi";const badge=document.createElement("span");badge.className="badge "+(item.status==="OWNER_HANDOFF_READY"?"green":"yellow");badge.textContent=item.status==="OWNER_HANDOFF_READY"?"SIAP DISERAHKAN":"DRAFT MATERI";head.append(title,badge);box.appendChild(head);const meta=document.createElement("div");meta.className="item-meta";meta.textContent="Episode: "+item.plan_id+"\nDibuat: "+dateLabel(item.created_at)+"\nPublikasi otomatis: TIDAK";box.appendChild(meta);if(item.description){const p=document.createElement("p");p.textContent=item.description;box.appendChild(p)}if(item.video_url&&validHttpUrl(item.video_url)){const a=document.createElement("a");a.className="inline-link";a.href=item.video_url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Buka tautan video final";box.appendChild(a)}root.appendChild(box)});
+}
+$("savePublicationDraft").addEventListener("click",()=>saveHandoff(false));
+$("markHandoffReady").addEventListener("click",()=>saveHandoff(true));
+
+async function checkWorker(){
+ const health=$("workerStatus"),providers=$("providerStatus");const badge=$("workerBadge");
+ health.className="status";health.textContent="Menghubungi Worker...";providers.textContent="Memeriksa inventaris penyedia...";
+ try{
+  const response=await fetch(WORKER+"/health",{cache:"no-store"});const data=await response.json();
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  health.className="status good";health.textContent="Worker terhubung: "+(data.status||"online")+" · Versi "+(data.version||"tidak dicantumkan");badge.className="badge green";badge.textContent="Online";
+ }catch(error){health.className="status bad";health.textContent="Worker belum dapat diperiksa: "+error.message;badge.className="badge red";badge.textContent="Tidak terverifikasi"}
+ try{
+  const response=await fetch(WORKER+"/api/system/providers",{cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error("HTTP "+response.status);
+  const primary=data.primary_text||{};const voice=data.character_voice_studio||{};const fallback=data.free_fallback||{};
+  providers.className="status good";providers.textContent="AI Director: "+(primary.configured?"Secret terpasang":"belum terpasang")+"\nCharacter Voice Studio: "+(voice.configured?"Secret terpasang":"belum terpasang")+"\nCadangan Mistral: "+(fallback.active?"aktif sesuai pengaturan pemilik":"terkunci / belum dikonfirmasi")+"\nVideo render: dinonaktifkan pada edisi gratis. Kunci API tidak ditampilkan di dashboard.";
+ }catch(error){providers.className="status bad";providers.textContent="Inventaris penyedia belum dapat dibaca: "+error.message}
+}
+$("checkWorker").addEventListener("click",checkWorker);
+
+function init(){refreshHome();renderProduction();renderPublication();}
+init();
+</script>
+</body>
+</html>
